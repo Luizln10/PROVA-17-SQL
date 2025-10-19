@@ -1,0 +1,77 @@
+CREATE TABLE IF NOT EXISTS Produtos (
+    ProdutoID INT AUTO_INCREMENT PRIMARY KEY,
+    NomeProduto VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Fornecedores (
+    FornecedorID INT AUTO_INCREMENT PRIMARY KEY,
+    NomeFornecedor VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Estoque (
+    EstoqueID INT AUTO_INCREMENT PRIMARY KEY,
+    ProdutoID INT NOT NULL,
+    FornecedorID INT NOT NULL,
+    Quantidade INT NOT NULL,
+    DataEntrada DATE NOT NULL,
+    FOREIGN KEY (ProdutoID) REFERENCES Produtos(ProdutoID),
+    FOREIGN KEY (FornecedorID) REFERENCES Fornecedores(FornecedorID)
+);
+
+INSERT INTO Produtos (NomeProduto) VALUES 
+('Notebook Dell'),
+('Teclado Mecânico');
+
+INSERT INTO Fornecedores (NomeFornecedor) VALUES 
+('TechFornecedor Ltda'),
+('Componentes & Cia');
+
+INSERT INTO Estoque (ProdutoID, FornecedorID, Quantidade, DataEntrada) VALUES 
+(1, 1, 50, '2024-01-15'),
+(2, 2, 100, '2024-01-16'),
+(3, 3, 75, '2024-01-17'),
+(1, 2, 30, '2024-01-18');
+
+SELECT 
+    e.EstoqueID,
+    p.NomeProduto,
+    f.NomeFornecedor,
+    e.Quantidade,
+    e.DataEntrada
+FROM Estoque e
+LEFT JOIN Produtos p ON e.ProdutoID = p.ProdutoID
+LEFT JOIN Fornecedores f ON e.FornecedorID = f.FornecedorID
+UNION
+SELECT 
+    e.EstoqueID,
+    p.NomeProduto,
+    f.NomeFornecedor,
+    e.Quantidade,
+    e.DataEntrada
+FROM Estoque e
+RIGHT JOIN Produtos p ON e.ProdutoID = p.ProdutoID
+RIGHT JOIN Fornecedores f ON e.FornecedorID = f.FornecedorID;
+
+SELECT 
+    f.NomeFornecedor,
+    SUM(e.Quantidade) as TotalProdutos
+FROM Estoque e
+JOIN Fornecedores f ON e.FornecedorID = f.FornecedorID
+GROUP BY f.NomeFornecedor;
+
+SELECT 
+    p.NomeProduto,
+    SUM(e.Quantidade) as TotalEstoque
+FROM Estoque e
+JOIN Produtos p ON e.ProdutoID = p.ProdutoID
+GROUP BY p.NomeProduto;
+
+ALTER TABLE Estoque ADD COLUMN Localizacao VARCHAR(50);
+
+ALTER TABLE Estoque MODIFY COLUMN Quantidade DECIMAL(10,2);
+
+SELECT * FROM Estoque;
+
+SELECT * FROM Produtos;
+
+SELECT * FROM Fornecedores;
